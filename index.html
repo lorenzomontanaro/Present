@@ -78,13 +78,57 @@ h2{font-size:clamp(26px,7vw,36px)}
 .primary:active{transform:translateY(2px);box-shadow:0 2px 0 #412a1b}
 .primary:disabled{opacity:.45;cursor:not-allowed}
 .feedback{min-height:18px;text-align:center;color:#8a3d2c;font:12px system-ui,sans-serif;margin:8px 0 0}
-.ticket{border:1px dashed #8e6a43;padding:22px 15px;margin:21px 0;background:rgba(255,250,239,.35);text-align:center}
-.ticket-title{font:700 10px system-ui,sans-serif;letter-spacing:.2em;color:#89633e;text-transform:uppercase}
-.destination{font-size:clamp(39px,12vw,58px);letter-spacing:.12em;color:#4a301d;margin:10px 0}
-.ticket p{margin:6px 0;color:#6b5138;font-size:14px}
-.ticket .rule{margin:16px 0}
+.ticket{
+  --ticket-ink:#20364a;--ticket-blue:#4c91b7;--ticket-muted:#718596;
+  position:relative;isolation:isolate;overflow:hidden;
+  margin:24px 0 21px;padding:0;text-align:left;color:var(--ticket-ink);
+  border:1px solid rgba(32,54,74,.16);border-radius:13px;
+  background:linear-gradient(145deg,#fffefa,#f1f5f6);
+  box-shadow:0 12px 28px rgba(67,48,29,.16),inset 0 0 0 5px rgba(255,255,255,.55)
+}
+.ticket:before,.ticket:after{
+  content:"";position:absolute;z-index:3;top:66%;width:24px;height:24px;
+  border-radius:50%;background:#211a14
+}
+.ticket:before{left:-13px}.ticket:after{right:-13px}
+.ticket-main{padding:19px 19px 17px}
+.ticket-brand{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding-bottom:13px;border-bottom:1px solid rgba(32,54,74,.13)}
+.ticket-airline{display:flex;align-items:center;gap:8px;font:800 11px system-ui,sans-serif;
+  letter-spacing:.13em;color:var(--ticket-ink)}
+.ticket-compass{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;
+  color:white;background:var(--ticket-blue);font-size:15px}
+.ticket-title{font:700 9px system-ui,sans-serif;letter-spacing:.18em;color:var(--ticket-muted);text-transform:uppercase}
+.ticket-route{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:9px;padding:20px 0 17px}
+.ticket-place:last-child{text-align:right}
+.ticket-code{font:800 clamp(32px,9vw,45px)/1 system-ui,sans-serif;letter-spacing:.035em;color:var(--ticket-ink)}
+.ticket-city{margin-top:5px;font:10px system-ui,sans-serif;letter-spacing:.1em;color:var(--ticket-muted);text-transform:uppercase}
+.ticket-plane{display:flex;flex-direction:column;align-items:center;gap:5px;color:var(--ticket-blue)}
+.ticket-plane-icon{font-size:24px;line-height:1}
+.ticket-flight-line{width:48px;border-top:1px dashed var(--ticket-blue)}
+.ticket-meta{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding-top:13px;border-top:1px solid rgba(32,54,74,.13)}
+.ticket-meta-item{min-width:0}
+.ticket-meta-label{display:block;margin-bottom:5px;font:700 8px system-ui,sans-serif;
+  letter-spacing:.12em;color:var(--ticket-muted);text-transform:uppercase}
+.ticket-meta-value{display:block;font:700 11px system-ui,sans-serif;color:var(--ticket-ink);overflow-wrap:anywhere}
+.ticket-stub{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:12px;
+  align-items:center;padding:15px 19px 17px;border-top:2px dashed rgba(32,54,74,.22);
+  background:rgba(76,145,183,.055)}
+.ticket-stub:before,.ticket-stub:after{content:"";position:absolute;top:-12px;width:22px;height:22px;
+  border-radius:50%;background:#211a14}
+.ticket-stub:before{left:-12px}.ticket-stub:after{right:-12px}
+.ticket-passenger{font:800 16px system-ui,sans-serif;letter-spacing:.035em;color:var(--ticket-blue);margin-top:4px}
+.ticket-destination{font:800 11px system-ui,sans-serif;letter-spacing:.12em;color:var(--ticket-ink);margin-top:9px}
+.ticket-barcode{height:39px;display:flex;align-items:stretch;justify-content:space-between;gap:2px;overflow:hidden}
+.ticket-barcode i{display:block;background:var(--ticket-blue);flex:1}
+.ticket-barcode i:nth-child(3n){flex:2}
+.ticket-barcode i:nth-child(4n){flex:3;background:var(--ticket-ink)}
+.ticket-code-caption{font:8px system-ui,sans-serif;letter-spacing:.12em;color:var(--ticket-muted);text-align:center;margin-top:5px}
 .love{text-align:center;font-size:16px;line-height:1.6;color:#493727;margin:18px auto 0}
-.ticket-icon{font-size:29px;margin:0 0 7px}
+@media(max-width:380px){
+  .ticket-main{padding:16px 15px 14px}.ticket-stub{padding:13px 15px 15px;grid-template-columns:minmax(0,1fr) 75px}
+  .ticket-code{font-size:30px}.ticket-route{gap:6px}
+}
 @media(min-width:560px){
  .app{padding:24px}.card{padding:38px 42px}
  .clue{grid-template-columns:30px minmax(0,1fr) 130px;padding:11px 13px}
@@ -202,16 +246,46 @@ function showTicket(){
   screen.innerHTML=`
     <p class="kicker">Il segreto è svelato</p>
     <h2>Hai trovato la destinazione!</h2>
-    <div class="ticket">
-      <div class="ticket-icon">✦</div>
-      <div class="ticket-title">Il nostro prossimo capitolo</div>
-      <div class="destination">MATERA</div>
-      <p>${TRIP.duration}</p>
-      <div class="rule"></div>
-      <p><b>Partenza</b> · ${TRIP.departure}</p>
-      <p><b>Ritorno</b> · ${TRIP.returnDate}</p>
-      <div class="rule"></div>
-      <p class="ticket-title">Un viaggio da vivere insieme</p>
+    <div class="ticket" aria-label="Biglietto aereo per Matera">
+      <div class="ticket-main">
+        <div class="ticket-brand">
+          <div class="ticket-airline"><span class="ticket-compass">🤍</span>LOVE AIR</div>
+          <div class="ticket-title">Boarding pass</div>
+        </div>
+        <div class="ticket-route">
+          <div class="ticket-place">
+            <div class="ticket-title">Partenza</div>
+            <div class="ticket-code">GOA</div>
+            <div class="ticket-city">Genova · Italia</div>
+          </div>
+          <div class="ticket-plane" aria-hidden="true">
+            <span class="ticket-flight-line"></span><span class="ticket-plane-icon">✈</span><span class="ticket-flight-line"></span>
+          </div>
+          <div class="ticket-place">
+            <div class="ticket-title">Destinazione</div>
+            <div class="ticket-code">MTR</div>
+            <div class="ticket-city">Matera · Italia</div>
+          </div>
+        </div>
+        <div class="ticket-meta">
+          <div class="ticket-meta-item"><span class="ticket-meta-label">Partenza</span><span class="ticket-meta-value">${TRIP.departure}</span></div>
+          <div class="ticket-meta-item"><span class="ticket-meta-label">Ritorno</span><span class="ticket-meta-value">${TRIP.returnDate}</span></div>
+          <div class="ticket-meta-item"><span class="ticket-meta-label">Durata</span><span class="ticket-meta-value">${TRIP.duration}</span></div>
+        </div>
+      </div>
+      <div class="ticket-stub">
+        <div>
+          <div class="ticket-title">Passeggero</div>
+          <div class="ticket-passenger">TU + IO</div>
+          <div class="ticket-destination">MATERA · UN VIAGGIO DA VIVERE INSIEME</div>
+        </div>
+        <div>
+          <div class="ticket-barcode" aria-hidden="true">
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          </div>
+          <div class="ticket-code-caption">LOVE / 2027</div>
+        </div>
+      </div>
     </div>
     <p class="love">Ci aspettano vicoli da esplorare, panorami da ammirare e nuovi ricordi da costruire.<br><br><b>Buon Natale, amore mio. ❤️</b></p>`;
 }
